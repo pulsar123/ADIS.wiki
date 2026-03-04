@@ -22,4 +22,4 @@ Finally, here is the application of my code reconv - applied to each image in th
 
 The comet now really stands out against the background, with the star trails effectively eliminated. 
 
-With this approach it should be feasible to do automatic asteroids/comets discovery in astronomical image sequences.
+With this approach it should be feasible to do automatic asteroids/comets discovery in astronomical image sequences - this will be the second part of my software package.
