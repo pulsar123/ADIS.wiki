@@ -8,4 +8,5 @@ The background is extremely busy (a dense part of the Milky Way) - around 5000 s
 
 Here is the image sequence stacked using the comet ephemerides alignment feature of the package ASTAP. The comet is now visible, but just barely, because of the busy stellar background:
 
-<img width="2586" height="1592" alt="Screenshot 2026-03-04 110021" src="https://github.com/user-attachments/assets/ac817e36-53b5-4259-b111-ebb98c5b5207" />
+<img width="1293" height="796" alt="Screenshot 2026-03-04 110021_resize" src="https://github.com/user-attachments/assets/1e4b37ea-cedd-4d65-9e45-f067aa1a82d7" />
+
