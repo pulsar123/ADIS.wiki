@@ -10,3 +10,16 @@ Here is the image sequence stacked using the comet ephemerides alignment feature
 
 <img width="1293" height="796" alt="Screenshot 2026-03-04 110021_resize" src="https://github.com/user-attachments/assets/1e4b37ea-cedd-4d65-9e45-f067aa1a82d7" />
 
+Here I used StarNet AI-based tool to remove stars from every image in the sequence, and then stack it on the comet using ASTAP:
+
+<img width="1281" height="799" alt="Screenshot 2026-03-04 110650" src="https://github.com/user-attachments/assets/b0c66182-c97b-40e9-bf6e-83972536516a" />
+
+The comet is now more visible, but the star residuals are still very prominent.
+
+Finally, here is the application of my code reconv - applied to each image in the sequence, then stacked using ASTAP:
+
+<img width="1284" height="793" alt="Screenshot 2026-03-04 103635_resize" src="https://github.com/user-attachments/assets/b85f6e96-ffd0-4231-9b45-d7ab84177cbb" />
+
+The comet now really stands out against the background, with the star trails effectively eliminated. 
+
+With this approach it should be feasible to do automatic asteroids/comets discovery in astronomical image sequences.
