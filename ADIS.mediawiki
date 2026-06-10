@@ -91,7 +91,7 @@ It is important to monitor what happens to asteroid detection when using -rebin 
 
 A preliminary search run can look like this:
 
- asteroid_search -RMAX 0 -rebin 2 -Step 1.5 out_*fit
+asteroid_search -RMAX 0 -rebin 2 -Step 1.5 out_*fit
  
 The option "-RMAX 0" means to search for the whole practical range of motion vectors, starting from the shortest vector (1 in FWHM units), up to the motions spanning most of the shorter side of the image.
 
@@ -134,15 +134,14 @@ The size of the cropped area is defined by the size of the square search area, b
 
 This is how you typically run the code in finetune mode:
 
- asteroid_search -crop -finetune x y Jx Jy -RMIN 20 -RMAX 20 -Step 0.25 -N_noise 1000
+asteroid_search -crop -finetune x y Jx Jy -RMIN 20 -RMAX 20 -Step 0.25 -N_noise 1000
   
 You may have noticed the larger value of -N_noise compared to the default value of 10. This is because doing the crop search results in most of the pixels in the stacked images containing a signal, with almost no pixels containing pure noise. This affects the histogram method of estimating p_min. 
 
 An alternative to -N_noise is to use the p_min value explicitely, using "-p_min value" option. You can use the p_min value computed during the draft search - the column #7 in stats.dat . For example:
 
- asteroid_search -crop -finetune x y Jx Jy -RMIN 20 -RMAX 20 -Step 0.25 -p_min 9.150479e-05
-  
-  
+asteroid_search -crop -finetune x y Jx Jy -RMIN 20 -RMAX 20 -Step 0.25 -p_min 9.150479e-05
+    
 In the finetune mode, the output files have different names: list_fine.dat, stats_fine.dat, cloud_fine_*.fit.
 
 At the end of each fine-tune run you typically only want the top cloud information - the top line in stats_fine.dat, and the FITS file cloud_fine_000.fit . This is the high-resolution detection of the cloud requested.
