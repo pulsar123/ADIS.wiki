@@ -142,7 +142,9 @@ When the program finishes, it will create a few files.
 
 '''stats.dat''': the result of applying the 4D clustrering analysis to the above list. The file lists "clouds" (clusters of neighbouring pixels from list.dat in 4D parameter space), starting from the cloud containing the brightest pixels. Each cloud can represent a real moving object, or can be a star residual artifact, or a noise artifact. 
 
-'''cloud_XXX.fit''': FITS files corresponding to N brightest objects/clouds found. By default N=10, you can change that with "-N_cloud" switch. E.g. "-N_cloud 25". Each file shows the stacked image corresponding to the brightest pixel in the respective cloud. It also contains the special ANNOTATE keyword, which can be used to visualize the cluster location in the image inside ASTAP program. Simply open the cloud*fit image in ASTAP, and the cloud annotation will be automatically displayed. As cloud*fit files inherit all FITS keywords from the first image in the sequence (including the plate solving part), they are all plate solved. That means that in ASTAP you can use Ctrl-R key combination (or use the menu item Tools > Asteroid & comet annotations) to visualize all known asteroids and comets for this image. (If you use this ASTAP feature for the first time, you first need to download two files: MPCORB.dat and AllCometEls.txt; the instructions are right there.)
+'''cloud_XXX.fit''': FITS files corresponding to N brightest objects/clouds found. By default N=10, you can change that with "-N_cloud" switch. E.g. "-N_cloud 25". Each file shows the stacked image corresponding to the best motion vector for the respective cloud. It also contains the special ANNOTATE keyword, which can be used to visualize the cluster location in the image inside ASTAP program. Simply open the cloud*fit image in ASTAP, and the cloud annotation will be automatically displayed. As cloud*fit files inherit all FITS keywords from the first image in the sequence (including the plate solving part), they are all plate solved. That means that in ASTAP you can use Ctrl-R key combination (or use the menu item Tools > Asteroid & comet annotations) to visualize all known asteroids and comets for this image. (If you use this ASTAP feature for the first time, you first need to download two files: MPCORB.dat and AllCometEls.txt; the instructions are right there.)
+
+The data from stats.dat and list.dat can be visualized using the provided Octave script stats.m (see below).
 
 If even the top of the stats.dat file is dominated by star artifact "clouds", you should go back to the "reconv" step, and apply more rigorous masking, to minimize the artifacts.
 
@@ -155,6 +157,18 @@ The opposite problem may occur - after running the full search, you find too few
 The "good" number of bright pixels (and lines in list.dat) is from a few thousands to a few hundreds of thousands. More is usually better, as you can get a better sense of the noise statistics, but when the number of bright pixels becomes > 100,000, list.dat can become too large for post-processing.
 
 At this point, hopefully you have already found one or more clouds which either correspond to existing asteroids/comets, or are candidates for a new asteroid/comet.
+
+Using our sequence example, running asteroid_search with the following arguments: "-RMIN 1 -RMAX 150 -rebin 3 -Step 1.5". The computation took 5 minutes (on RTX 2080 Super), consumed 0.7 GB (out of 8 GB) of the GPU memory, processed 31,000 motion vectors, detected 21,000 bright pixels, clustered into 11,600 clusters. Visualizing the stats.dat and list.dat file (using Octave script stats.m) suggests there are obvious moving objects (clouds) in the data, with the motion vectors R=106 and 440 pixels, with the rest of the clouds being noise:
+
+<img width="1570" height="798" alt="image" src="https://github.com/user-attachments/assets/24696832-7d36-4041-a44b-44686afac2db" />
+
+The two top lines in stats.dat describe the parameters of these two clouds:
+
+ 0 5.453109e+01  877 1531   -23.10   438.90 2.431836e-04    1261 3.909943e-01   187.84    81.67
+ 1 4.600127e+01 1825 2602    57.75    92.40 2.431836e-04     223 7.009500e-02   114.34    40.84
+
+In particular, the x,y pixel coordinates (in the first image of the sequence) are 877,1531 and 1825,2602. (A warning: ASTAP swaps x coordinate with y.) The best motion vectors are -23.10,438.90 and 57.75,92.40 pixels. The cloud size (number of bright pixels) is 1261 and 223. 
+
 
 Now we need to measure the object's parameters more accurately, using the fine tuning option of asteroid_search.
 
