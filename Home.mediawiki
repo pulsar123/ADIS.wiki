@@ -169,8 +169,19 @@ The two top lines in stats.dat describe the parameters of these two clouds:
 
 In particular, the x,y pixel coordinates (in the first image of the sequence) are 877,1531 and 1825,2602. (A warning: ASTAP swaps x coordinate with y.) The best motion vectors are -23.10,438.90 and 57.75,92.40 pixels. The cloud size (number of bright pixels) is 1261 and 223. 
 
+This is how the stacked version of Cloud 0 looks like in ASTAP (a zoom in):
 
-Now we need to measure the object's parameters more accurately, using the fine tuning option of asteroid_search.
+<img width="2624" height="1440" alt="image" src="https://github.com/user-attachments/assets/a9ddf1db-df99-42ed-8493-f4c1e5f8870e" />
+
+After using Ctrl-R (asteroid annotation), we can see that Cloud 0 is actually 3I/Atlas (shown here as MPEC 2026):
+
+<img width="2622" height="1438" alt="image" src="https://github.com/user-attachments/assets/c276a3f5-4b1f-42d9-9aab-a93259453a2a" />
+
+The Cloud 1 happens to be a known main belt asteroid 67375 (located near the bottom edge of the images). It's pretty small (3-7 km). According to the [https://ssd.jpl.nasa.gov/horizons/app.html#/ Horizons site], its visual magnitude was 17.7 mag at the time.
+
+<img width="2612" height="1434" alt="image" src="https://github.com/user-attachments/assets/f80bbcb4-8c39-41f1-8409-9d7bb587e122" />
+
+Now we need to measure the detected objects' parameters more accurately, using the fine tuning option of asteroid_search.
 
 
 == stage 2: fine-tuning  runs ==
