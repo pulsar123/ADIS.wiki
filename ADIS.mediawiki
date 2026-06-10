@@ -154,7 +154,7 @@ This is mostly on my to-do list. I will write a script to analyse the high signi
 
 For now I am providing a very simple script stats.m for Octave package. It is used to visualize the list.dat and stats.dat files. In many cases it can give you a good idea if the clouds you are detecting have a high signal-to-noise ratio (so are significant detections), or if they are likely be a noise.
 
-Here is an example: in this plot, there are two real asteroid detections (high peaks), with the rest being the noise. (The higher peak is 3I/Atlas interstellar comet, imaged in July 2025). The horizontal axis is the length of the motion vector, the vertical axis is the pixel amplitude (in std noise units).
+Here is an example: in this plot, there are two real asteroid detections (high peaks), with the rest being the noise. (The higher peak is 3I/Atlas interstellar comet, imaged in July 2025). The horizontal axis is the length of the motion vector, the vertical axis is the pixel brightness.
 
 <img width="1787" height="1416" alt="Screenshot 2026-05-20 152705" src="https://github.com/user-attachments/assets/1796baa0-14d2-4e2a-bef4-e5f1c8317629" />
 
