@@ -41,13 +41,15 @@ Your goal here is to get rid of any visible signals (including stars, galaxies, 
 
 Be aware that the output images are black and white, and have some Gaussian blur applied (to maximize the signal to noise ratio when detecting moving objects). I find it very convenient to analysie the output images using the free software ASTAP (it automatically rescales the brightness for each image, so it's easy to see if some images still have issues like residual star artifacts, hot pixels etc - such images will appear much darker than the rest).
 
-For a new telescope + camera combination, you proceed in stages, until you get an acceptable result.
+For a new telescope + camera combination, you proceed in stages, until you figure out the optimal reconv parameters.
 
 === stage 1: subtracting static objects ===
 
-First, try the most basic operation: getting rid of static objects by subtracting a scaled version of the master.fit image from each input image. Both images are first blurred, using FWHM (an input parameter) as the blur parameter.
+First, try the most basic operation: getting rid of static objects by subtracting a scaled and "reconvolved" version of the master.fit image from each input image. Both images are first blurred, using FWHM (an input parameter) as the blur parameter.
 
-You need to measure FWHM (full width half maximum) value for the stars in your master.fit file, in pixels. You can do it in Siril: open master.fit file, go to Tools > Image Analysis > Dynamic PSF menu item, click on the detetc stars icon at the bottom, then on "Average PSF parameters" icon. You will get the average FWHMx and FWHMy values, in arc seconds. You combine them as sqrt(FWHMx^2+FWHMy^2), and divide by the arc second/pixel value for your image, to get FWHM in pixels.
+The algorithm works as follows. First, we derive the kernel which converts the master image into the current individual image from the sequence. (The kernel is derived by doing FFT for the individual image, for the master, then dividing the former by the latter in complex space, then doing an inverse FFT.) This kernel contains all the imperfections of the individual image: guiding errors, air turbulence etc. The kernel is not axially symmetric. Next, we truncate the kernel at some fairly small radius (~2 FWHM units). Next, we convolve the master image with this kernel (using FFT), which produces a degraded quality version of the master image, with all the imperfections of the individual image (guiding errors etc.). We then compute the brightness scaling coefficient between the convolved master image and the individual image, and then subtract the scaled version of the former from the latter. This procedure gets rid of all the static objects (which are present both in the individual image and the master image), while leaving the moving objects data more or less untouched.
+
+You need to measure FWHM (full width half maximum) value for the stars in your master.fit file, in pixels. You can do it in Siril: open master.fit file, go to Tools > Image Analysis > Dynamic PSF menu item, click on the detect stars icon at the bottom, then on "Average PSF parameters" icon. You will get the average FWHMx and FWHMy values, in arc seconds. You combine them as sqrt(FWHMx^2+FWHMy^2), and divide by the arc second/pixel value for your image, to get FWHM in pixels.
 
 Run reconv with your image sequence as follows:
 
