@@ -91,11 +91,11 @@ Start by adding "-mask" argument to the reconv command. The numerical argument i
 
 For our example sequence, using "-mask 100" (some limb brightening around stars is still visible):
 
-<img width="2256" height="1438" alt="image" src="https://github.com/user-attachments/assets/f3f738a0-309e-4c94-8baa-3a0319300dce" />
+<img width="2256" height="1438" alt="image" src="https://github.com/user-attachments/assets/ebd061ce-f190-49c0-9b4c-50825a73032c" />
 
 Using "-mask 50" does a better job, but there still may be some residual limb brightening which might mess up the following motion detection step:
 
-<img width="2256" height="1438" alt="image" src="https://github.com/user-attachments/assets/9c988195-3722-4284-ae58-7651d4519e0d" />
+<img width="2256" height="1440" alt="image" src="https://github.com/user-attachments/assets/b643ea5e-1585-4d2e-8cdc-a8847a761489" />
 
 If a complete removal of the star leftovers requires you lowering the "-mask" argument to a very low value (say, less than 20), consider adding another argument instead, "-grow_mask". When you do that, the existing star masks are expanded, which may be enough to cover all stellar artifacts. Try "-grow_mask 1" first, then adjust the number to try to mask out all bright pixels artifacts. (E.g., try 0.5, 1, 1.25, 1.5 etc.) This approach allows one to minimize the number of masked pixels, as we are only working with the brightest star artifacts.
 
