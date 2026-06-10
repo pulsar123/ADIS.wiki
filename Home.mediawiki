@@ -63,6 +63,20 @@ The most important parameter here is -R. Use -R 2 initially. The number (2 in th
 
 Test multiple images in the series, with different amount of star blur (from air turbulence and imperfect guiding). Choose the -R value which works the best overall, most importantly - minimizing teh amount of residual bright halos around the stars.
 
+For our example sequence, here is the case of using too small value of R = 1 (a zoomed in view). Star artifacts are very obvious:
+
+<img width="2256" height="1436" alt="image" src="https://github.com/user-attachments/assets/0811ef0e-f9ea-4035-99ba-1882b71993d2" />
+
+Using R = 2 (the best value, star artifacts have much smaller dynamic range):
+
+<img width="2254" height="1432" alt="image" src="https://github.com/user-attachments/assets/db05219d-4d5a-4390-b4f0-502ce1e8992b" />
+
+Finally, when increasing R even further (R = 4), star artifacts become bright again:
+
+<img width="2260" height="1436" alt="image" src="https://github.com/user-attachments/assets/1281f5d2-3786-4c40-9952-18a6e87c72e4" />
+
+So the optimal value of R here is close to 2.
+
 By default, the output images have background removed, using bilinear model with 5 tiles along the shorter side of the image. If that is not enough, you can request more tiles for the background model with the switch "-bg". For example, "-bg 11" will use 11 tiles along the shorter side of the images. For the longer side of the images, more tiles will be used, keeping the shape of each tile close to a square.
 
 Executing the command "reconv" without any arguments will print the full list of the options supported.
