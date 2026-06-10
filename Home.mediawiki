@@ -20,7 +20,7 @@ each vector, and looking for statistically significant brighter pixels. (This is
 is performed, to find the moving objects ("clouds" in 4D space). The 4D space consists of the x,y coordinates of the pixel in the first image, and the motion vector coordinates (Jx,Jy). The code is using GPU acceleration to 
 make this practical. I am using CUDA, so only NVIDIA GPUs are supported.
 
-To illustrate the software, I will be using one specific image sequence of my own: 142 images derived with SV705C camera (on my RC8) telescope, 30 seconds exposure, taken on July 14, 2025, centered at the just-discovered interstellar comet 3I/Atlas. At that time the comet was too faint to be seen in individual images (the magnitude was ~17.5m). The images are 8 million pixels each, with FWHM=7.7 pixels.
+To illustrate the software, I will be using one specific image sequence of my own: 142 images derived with SV705C camera (with my RC8 telescope), 30 seconds exposure, taken on July 14, 2025, centered at the just-discovered interstellar comet 3I/Atlas. At that time the comet was too faint to be seen in individual images (the magnitude was ~17.5m). The images are 8 million pixels each, with FWHM=7.7 pixels.
 
 == Preparing the data ==
 
