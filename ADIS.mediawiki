@@ -153,3 +153,20 @@ Sometimes stats.dat doesn't have a single large cloud at the top, but instead ha
 This is mostly on my to-do list. I will write a script to analyse the high significance clouds (using all pixels from list_finetune.dat), to fit a 4D Gaussian to the top of the cloud. This will produce the estimate for the most likely cluster parameters (x,y,Jx,Jy), and also the confidence intervals for each of the parameter. This is critical when trying to deduce the asteroid's orbital elements.
 
 For now I am providing a very simple script stats.m for Octave package. It is used to visualize the list.dat and stats.dat files. In many cases it can give you a good idea if the clouds you are detecting have a high signal-to-noise ratio (so are significant detections), or if they are likely be a noise.
+
+Another useful tool: annotate.c program (compile it with gcc or any other C compilers). The syntax:
+ 
+  annotate stats.dat annotate.txt r_min
+ 
+The file stats.dat is from the draft stage of asteroid_search run. The text file annotate.txt has the following format:
+ 
+ ANNOTATE= '2902.62;2391.41;2922.62;2411.41;-1.3;05263;⚠ obsolete;05263;'
+ ANNOTATE= '3591.98;859.96;3611.98;879.96;-1.3;14026;⚠ obsolete;14026;'
+ ANNOTATE= '3806.51;956.18;3826.51;976.18;-1.3;16557;⚠ obsolete;16557;' 
+ ...
+
+This is the list of known asteroids and comets for your imaging area. To get this information, load the first image from your imaging sequence into ASTAP program. It should be already plate solved. Then press Ctrl-R to bring up the Asteroid annotation window. Inside that window, enable the option "Add as annotation to FITS header", then click on "Annotate asteroids and comets". This will look for any known asteroid or comet within the image, displayes them, but also adds the ANNOTATION keywords (one per object) to the FITS header (top right area of ASTAP program). Then simply highlight all ANNOTATE lines there, paste and copy to a text file.
+
+The final argument, r_min, is the maximum distance between the clouds and the known objects, in pixels. It can be 10-40 pixels or so.
+
+The program will print all the matches between the two files: all the clouds from stats.dat which are located very close to known objects. 
