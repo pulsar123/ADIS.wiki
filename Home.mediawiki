@@ -158,7 +158,7 @@ The "good" number of bright pixels (and lines in list.dat) is from a few thousan
 
 At this point, hopefully you have already found one or more clouds which either correspond to existing asteroids/comets, or are candidates for a new asteroid/comet.
 
-Using our sequence example, running asteroid_search with the following arguments: "-RMIN 1 -RMAX 150 -rebin 3 -Step 1.5". The computation took 5 minutes (on RTX 2080 Super), consumed 0.7 GB (out of 8 GB) of the GPU memory, processed 31,000 motion vectors, detected 21,000 bright pixels, clustered into 11,600 clusters. Visualizing the stats.dat and list.dat file (using Octave script stats.m) suggests there are obvious moving objects (clouds) in the data, with the motion vectors R=106 and 440 pixels, with the rest of the clouds being noise:
+Using our sequence example, running asteroid_search with the following arguments: "-RMIN 1 -RMAX 150 -rebin 3 -Step 1.5". The computation took 5 minutes (on RTX 2080 Super), consumed 0.7 GB (out of 8 GB) of the GPU memory, processed 31,000 motion vectors, detected 21,000 bright pixels, clustered into 11,600 clusters. Visualizing the stats.dat and list.dat files (using Octave script stats.m) suggests there are two obvious moving objects (clouds) in the data, with the motion vectors R=106 and 440 pixels, with the rest of the clouds likely being noise:
 
 <img width="1570" height="798" alt="image" src="https://github.com/user-attachments/assets/24696832-7d36-4041-a44b-44686afac2db" />
 
