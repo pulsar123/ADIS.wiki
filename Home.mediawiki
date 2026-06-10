@@ -103,6 +103,9 @@ Here is our image sequence with "-mask 50 -grow_mask 0.25". The artifacts are pr
 
 <img width="2256" height="1436" alt="image" src="https://github.com/user-attachments/assets/3d8cf0c7-b010-415f-b318-34c615df4a69" />
 
+Here is the full-frame image:
+
+<img width="2628" height="1450" alt="image" src="https://github.com/user-attachments/assets/a40bdeaa-ba8c-4521-8e46-2b391798ef62" />
 
 === stage 3: erasing all bright pixels ===
 
