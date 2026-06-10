@@ -133,14 +133,14 @@ The -finetune option takes 4 numerical arguments (4 adjacent columns in stats.da
 The size of the cropped area is defined by the size of the square search area, both in image space, and in the motion vectors space. The parameters -RMIN and -RMAX have a new meaning in the -finetune mode. The first one describes the size of the square search window in the image space, while -RMAX describes the size of the square search window in the motion vectors space (both are using the units of FWHM). E.g. "-RMIN 20 -RMAX 20" means that the search window (centered on the moving object) is +-10 FWHM units relative to the object's center, while the motion vectors will be +-10 FWHM units relative to the best draft vector detection.
 
 This is how you typically run the code in finetune mode:
-
-asteroid_search -crop -finetune x y Jx Jy -RMIN 20 -RMAX 20 -Step 0.25 -N_noise 1000
+ 
+ asteroid_search -crop -finetune x y Jx Jy -RMIN 20 -RMAX 20 -Step 0.25 -N_noise 1000
   
 You may have noticed the larger value of -N_noise compared to the default value of 10. This is because doing the crop search results in most of the pixels in the stacked images containing a signal, with almost no pixels containing pure noise. This affects the histogram method of estimating p_min. 
 
 An alternative to -N_noise is to use the p_min value explicitely, using "-p_min value" option. You can use the p_min value computed during the draft search - the column #7 in stats.dat . For example:
-
-asteroid_search -crop -finetune x y Jx Jy -RMIN 20 -RMAX 20 -Step 0.25 -p_min 9.150479e-05
+ 
+ asteroid_search -crop -finetune x y Jx Jy -RMIN 20 -RMAX 20 -Step 0.25 -p_min 9.150479e-05
     
 In the finetune mode, the output files have different names: list_fine.dat, stats_fine.dat, cloud_fine_*.fit.
 
