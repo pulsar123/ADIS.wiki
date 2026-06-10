@@ -90,8 +90,8 @@ For the "-Step" option, a draft search value could be 1.5 or so. (For high quali
 It is important to monitor what happens to asteroid detection when using -rebin and -Step options. As these parameters increase, the detection significance goes down. It is ok to loose ~5-10% of signal-to-noise ratio when doing the draft search, but not much more.
 
 A preliminary search run can look like this:
-
-asteroid_search -RMAX 0 -rebin 2 -Step 1.5 out_*fit
+ 
+ asteroid_search -RMAX 0 -rebin 2 -Step 1.5 out_*fit
  
 The option "-RMAX 0" means to search for the whole practical range of motion vectors, starting from the shortest vector (1 in FWHM units), up to the motions spanning most of the shorter side of the image.
 
