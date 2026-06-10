@@ -2,11 +2,11 @@
 
 == Introduction ==
 
-This package is aimed at amateur astro-photographers. Its purpose is discovery (serendipitous or
+This package is aimed at amateur astrophotographers. Its purpose is discovery (serendipitous or
 targeted) of faint moving star-like objects in imaging sequences taken with a telescope and an astro
 camera. These could be asteroids, faint comets, potentially interstellar visitors. In most cases, the objects are too faint to show up in individual images.
 
-The software is command line only (no GUI). For now, the only input images supported are RGB fits files (from OSC cameras). (Though it'd be a very easy fix to support monochromatic cameras as well.)
+The software is command line only (no GUI). For now, the only input images suppoted are RGB fits files (from OSC cameras). (Though it'd be a very easy fix to support monochromatic cameras as well.)
 
 The package consists of two principal steps/programs:
 
@@ -22,7 +22,7 @@ make this practical. I am using CUDA, so only NVIDIA GPUs are supported.
 
 == Preparing the data ==
 
-The image series (only RGB FITS files are currently supported) needs to be calibrated, registered (on stars), and optionally cropped (to get rid of edge artifacts if present). You can also do hot pixels removal if they are a problem (it is for my old Canon 6D DSLR, but not for my SV705C). Only the first image in the sequence needs to be plate solved and saved. No color calibration or background removal is needed. Finally, you should stack you sequence, to produce the "master.fit" file. I use Siril package for all these steps. When stacking, I use "Average stacking with rejection" and "No normalization". In the Stacking result section, I use "Output normalization" and "Force 32b output". Do not enable "RGB equilization" - this will mess up the following steps!
+The image series (only RGB FITS files are currently supported) needs to be calibrated, registered (on stars), and optionally cropped (to get rid of edge artifacts if present). You can also do hot pixels removal if they are a problem (it is for my old Canon 6D DSLR, but not for my SV705C). Only the first image in the sequence needs to be plate solved and saved. No color calibrarion or background removal is needed. Finally, you should stack you sequence, to produce the "master.fit" file. I use Siril package for all these steps. When stacking, I use "Average stacking with rejection" and "No normalization". In the Stacking result section, I use "Output normalization" and "Force 32b output". Do not enable "RGB equilization" - this will mess up the following steps!
 
 == reconv: preprocessing the images ==
 
@@ -32,7 +32,7 @@ It takes lots of optional arguments, but the idea is you need to figure them out
 
 Your goal here is to get rid of any visible signals (including stars, galaxies, and nebulae, but also remaining hot pixels and cosmic ray artifacts) from the images, leaving behind only noise and potentially some masked areas (typically no more than 3% of the total number of pixels).
 
-Be aware that the output images are black and white, and have some Gaussian blur applied (to maximize the signal to noise ratio when detecting moving objects). I find it very convenient to analyze the output images using the free software ASTAP (it automatically re-scales the brightness for each image, so it's easy to see if some images still have issues like residual star artifacts, hot pixels etc - such images will appear much darker than the rest).
+Be aware that the output images are black and white, and have some Gaussian blur applied (to maximize the signal to noise ratio when detecting moving objects). I find it very convenient to analysie the output images using the free software ASTAP (it automatically rescales the brightness for each image, so it's easy to see if some images still have issues like residual star artifacts, hot pixels etc - such images will appear much darker than the rest).
 
 For a new telescope + camera combination, you proceed in stages, until you get an acceptable result.
 
@@ -40,7 +40,7 @@ For a new telescope + camera combination, you proceed in stages, until you get a
 
 First, try the most basic operation: getting rid of static objects by subtracting a scaled version of the master.fit image from each input image. Both images are first blurred, using FWHM (an input parameter) as the blur parameter.
 
-You need to measure FWHM (full width half maximum) value for the stars in your master.fit file, in pixels. You can do it in Siril: open master.fit file, go to Tools > Image Analysis > Dynamic PSF menu item, click on the detect stars icon at the bottom, then on "Average PSF parameters" icon. You will get the average FWHMx and FWHMy values, in arc seconds. You combine them as sqrt(FWHMx^2+FWHMy^2), and divide by the arc second/pixel value for your image, to get FWHM in pixels.
+You need to measure FWHM (full width half maximum) value for the stars in your master.fit file, in pixels. You can do it in Siril: open master.fit file, go to Tools > Image Analysis > Dynamic PSF menu item, click on the detetc stars icon at the bottom, then on "Average PSF parameters" icon. You will get the average FWHMx and FWHMy values, in arc seconds. You combine them as sqrt(FWHMx^2+FWHMy^2), and divide by the arc second/pixel value for your image, to get FWHM in pixels.
 
 Run reconv with your image sequence as follows:
 
@@ -48,11 +48,11 @@ Run reconv with your image sequence as follows:
 
 Use your own value of FWHM. For the -bias parameter, use the value appropriate to your camera (when the full brightness range is 0..1). It doesn't affect the search, just the way your images are displayed in software like Siril and ASTAP (they both don't like negative brightness values, so some bias is needed). I use 0.003 for my SVbony cameras, and 0.03 for my Canon 6D camera (which is 2048 in internal raw units).
 
-The "-border 1" argument normally doesn't need adjustments. By default, it masks out the output images edges with the width = 1 in FWHM units. THis is to cover some residual (and rather subtle) artifacts left from the Gaussian FFT smoothing of the images.
+The "-border 1" argument normally doesn't need adjustments. By default, it masks out the output images edges with the width = 1 in FWHM units. THis is to cover some residual (and rather subtle) artifacts left from teh  Gaussian FFT smoothing of the images.
 
 The most important parameter here is -R. Use -R 2 initially. The number (2 in this case; it can use fractional values) is the radius (in FWHM units) of the kernel derived by dividing the FFT transforms of the individual and the master image, and then performing an inverse FFT transform. This parameter affects the quality of subtracting of static objects (like stars) from individual images, using the master image as the template. If it is too small, you will see bright stellar leftover halos around each star. If it is too large, you may see other artifacts becoming pronounced (like dark - negative signal - halos around stars). Choose the value which minimizes the amount of artifacts around stars, especially paying attention to brighter areas (dark artifacts are much less problematic for the moving objects search).
 
-Test multiple images in the series, with different amount of star blur (from air turbulence and imperfect guiding). Choose the -R value which works the best overall, most importantly - minimizing the amount of residual bright halos around the stars.
+Test multiple images in the series, with different amount of star blur (from air turbulence and imperfect guiding). Choose the -R value which works the best overall, most importantly - minimizing teh amount of residual bright halos around the stars.
 
 By default, the output images have background removed, using bilinear model with 5 tiles along the shorter side of the image. If that is not enough, you can request more tiles for the background model with the switch "-bg". For example, "-bg 11" will use 11 tiles along the shorter side of the images. For the longer side of the images, more tiles will be used, keeping the shape of each tile close to a square.
 
@@ -66,11 +66,11 @@ If the stage 1 didn't produce an acceptable outcome (there are still some bright
 
 Start by adding "-mask" argument to the reconv command. The numerical argument is the number of std units above the noise floor in the master image where any pixels brighter than that will be erased (masked out). Important point: masks are computed based on the master image, but applied to individual images. The std value is measured in the master image. The good starting point is "-mask 100", you can lower down the number if the bright artifacts around brighter stars are still present.
 
-If a complete removal of the star leftovers requires you lowering the "-mask" argument to a very low value (say, less than 20), consider adding another argument, "-grow_mask". When you do that, the existing star masks are expanded, which may be enough to cover all stellar artifacts. Try "-grow_mask 1" first, then adjust the number to try to mask out all bright pixels artifacts. (E.g., try 1.25, 1.5 etc.) This approach allows one to minimize the number of masked pixels, as we are only working with the brightest stars artifacts.
+If a complete removal of the star leftovers requires you lowering the "-mask" argument to a very lw value (say, less than 20), consider adding another argument, "-grow_mask". When you do that, the existing star masks are expanded, which may be enough to cover all stellar artifacts. Try "-grow_mask 1" first, then adjust the number to try to mask out all bright pixels artifacts. (E.g., try 1.25, 1.5 etc.) This approach allows one to minimize the number of masked pixels, as we are only working with the brightest stars artifacts.
 
 === stage 3: erasing all bright pixels ===
 
-Finally, if everything else fails, you can use the "-hot_pixels" switch for reconv. As the name suggests, it can be used to deal with hot pixels (though it is always best to try to remove those during Siril images calibration.) But what it does is to erase (mask out_ all the pixels a certain number of std (measured in the individual images) above the noise floor, so it can be used for any leftover artifacts - hot pixels, cosmic rays, bright satellites etc. It is not ideal, as some faint (but visible in individual images) moving objects may also end up being erased. Use something like "-hot_pixels 4" to effectively erase anything which is not noise. It is not recommended to use the values below 4, as you will start erasing noise pixels.
+Finally, if everything esle fails, you can use the "-hot_pixels" switch for reconv. As the name suggests, it can be used to deal with hot pixels (though it is always best to try to remove those during Siril images calibration.) But what it does is to erase (mask out_ all the pixels a certain number of std (measured in the individual images) above the noise floor, so it can be used for any leftoever artifacts - hot pixels, cosmic rays, bright satellites etc. It is not ideal, as some faint (but visible in individual images) moving objects may also end up being erased. Use something like "-hot_pixels 4" to effectively erase anything which is not noise. It is not recommended to use the values below 4, as you will start erasing noise pixels.
 
 
 == asteroid_search: discovering moving objects ==
@@ -103,7 +103,7 @@ When the program finishes, it will create a few files.
 
 '''list.dat''': lists all pixels in stacked images above a certain threshold brightness level (p_min). Warning: the list can be very long (a million lines or more). Ideally it should not have more than 100,000 lines. If it is too long, you need to adjust the threshold (cutoff) pixel brightness p_min indirectly, using "-N_noise" option, or directly using the "-p_min" option. (See below.)
 
-'''stats.dat''': the result of applying the 4D clustering analysis to the above list. The file lists "clouds" (clusters of neighbouring pixels from list.dat in 4D parameter space), starting from the cloud containing the brightest pixels. Each cloud can represent a real moving object, or can be a star residual artifact, or a noise artifact. 
+'''stats.dat''': the result of applying the 4D clustrering analysis to the above list. The file lists "clouds" (clusters of neighbouring pixels from list.dat in 4D parameter space), starting from the cloud containing the brightest pixels. Each cloud can represent a real moving object, or can be a star residual artifact, or a noise artifact. 
 
 '''cloud_XXX.fit''': FITS files corresponding to N brightest objects/clouds found. By default N=10, you can change that with "-N_cloud" switch. E.g. "-N_cloud 25". Each file shows the stacked image corresponding to the brightest pixel in the respective cloud. It also contains the special ANNOTATE keyword, which can be used to visualize the cluster location in the image inside ASTAP program. Simply open the cloud*fit image in ASTAP, and the cloud annotation will be automatically displayed. As cloud*fit files inherit all FITS keywords from the first image in the sequence (including the plate solving part), they are all plate solved. That means that in ASTAP you can use Ctrl-R key combination (or use the menu item Tools > Asteroid & comet annotations) to visualize all known asteroids and comets for this image. (If you use this ASTAP feature for the first time, you first need to download two files: MPCORB.dat and AllCometEls.txt; the instructions are right there.)
 
@@ -124,11 +124,11 @@ Now we need to measure the object's parameters more accurately, using the fine t
 
 === stage 2: fine-tuning  runs ===
 
-During the finetuning stage, we take one tentative object detection (near the top of stats.dat generated during the draft search), and instruct the code to search in the neighbourhood of the detected cloud (in 4D space) using much higher resolution settings - no rebinning, and smaller values of -Step (I typically use -Step 0.25 at this stage).
+Durung the finetuning stage, we take one tentative object detection (near the top of stats.dat generated during the draft search), and instruct the code to search in the neighbourhood of the detected cloud (in 4D space) using much higher resolution settings - no rebinning, and smaller values of -Step (I typically use -Step 0.25 at this stage).
 
 When doing the finetuning search (enabled with the -finetune option), you pretty much always want also to use another option, -crop. The -crop option results in dramatically smaller GPU memory consumption, and much faster computation. The only catch: in the cloud*fit files, only a small area around the cloud is computed/shown, the rest is masked out. As long as the crop size is large enough, this should not be a problem.
 
-The -finetune option takes 4 numerical arguments (4 adjacent columns in stats.dat file, columns #3,4,5,6) - x,y coordinates of the brightest pixel in the cloud, and Jx,Jy motion vector coordinates corresponding to the most significant detection. You simply paste an copy these 4 values from the draft search stats.dat file for the cloud you are interested in.
+The -finetune option takes 4 numerical arguments (4 adjacent columns in stats.dat file, columns #3,4,5,6) - x,y coordinates of the brightest pixel in the cloud, and Jx,Jy motion vector coordinates corresponding to the most significant detection. You simply paste an copy these 4 values from the draft search stats.dat file for the cloud you are interetsed in.
 
 The size of the cropped area is defined by the size of the square search area, both in image space, and in the motion vectors space. The parameters -RMIN and -RMAX have a new meaning in the -finetune mode. The first one describes the size of the square search window in the image space, while -RMAX describes the size of the square search window in the motion vectors space (both are using the units of FWHM). E.g. "-RMIN 20 -RMAX 20" means that the search window (centered on the moving object) is +-10 FWHM units relative to the object's center, while the motion vectors will be +-10 FWHM units relative to the best draft vector detection.
 
@@ -138,7 +138,7 @@ This is how you typically run the code in finetune mode:
   
 You may have noticed the larger value of -N_noise compared to the default value of 10. This is because doing the crop search results in most of the pixels in the stacked images containing a signal, with almost no pixels containing pure noise. This affects the histogram method of estimating p_min. 
 
-An alternative to -N_noise is to use the p_min value explicitly, using "-p_min value" option. You can use the p_min value computed during the draft search - the column #7 in stats.dat . For example:
+An alternative to -N_noise is to use the p_min value explicitely, using "-p_min value" option. You can use the p_min value computed during the draft search - the column #7 in stats.dat . For example:
 
   asteroid_search -crop -finetune x y Jx Jy -RMIN 20 -RMAX 20 -Step 0.25 -p_min 9.150479e-05
   
@@ -151,6 +151,6 @@ Sometimes stats.dat doesn't have a single large cloud at the top, but instead ha
 
 == Data analysis ==
 
-This is mostly on my to-do list. I will write a script to analyze the high significance clouds (using all pixels from list_finetune.dat), to fit a 4D Gaussian to the top of the cloud. This will produce the estimate for the most likely cluster parameters (x,y,Jx,Jy), and also the confidence intervals for each of the parameter. This is critical when trying to deduce the asteroid's orbital elements.
+This is mostly on my to-do list. I will write a script to analyse the high significance clouds (using all pixels from list_finetune.dat), to fit a 4D Gaussian to the top of the cloud. This will produce the estimate for the most likely cluster parameters (x,y,Jx,Jy), and also the confidence intervals for each of the parameter. This is critical when trying to deduce the asteroid's orbital elements.
 
 For now I am providing a very simple script stats.m for Octave package. It is used to visualize the list.dat and stats.dat files. In many cases it can give you a good idea if the clouds you are detecting have a high signal-to-noise ratio (so are significant detections), or if they are likely be a noise.
