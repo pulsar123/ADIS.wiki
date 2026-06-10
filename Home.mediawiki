@@ -81,7 +81,7 @@ By default, the output images have background removed, using bilinear model with
 
 Executing the command "reconv" without any arguments will print the full list of the options supported.
 
-If your images have great quality (low turbulence, perfect guiding, identical star aberrations across the frame), this may be the only stage you will need. In most cases though you wills need to proceed to the following stage(s).
+If your images have great quality (low turbulence, perfect guiding, identical star aberrations across the frame), this may be the only stage you will need. In most cases though you will need to proceed to the following stage(s).
 
 === stage 2: masking out artifacts around bright stars ===
 
@@ -89,7 +89,20 @@ If the stage 1 didn't produce an acceptable outcome (there are still some bright
 
 Start by adding "-mask" argument to the reconv command. The numerical argument is the number of std units above the noise floor in the master image where any pixels brighter than that will be erased (masked out). Important point: masks are computed based on the master image, but applied to individual images. The std value is measured in the master image. The good starting point is "-mask 100", you can lower down the number if the bright artifacts around brighter stars are still present.
 
-If a complete removal of the star leftovers requires you lowering the "-mask" argument to a very lw value (say, less than 20), consider adding another argument, "-grow_mask". When you do that, the existing star masks are expanded, which may be enough to cover all stellar artifacts. Try "-grow_mask 1" first, then adjust the number to try to mask out all bright pixels artifacts. (E.g., try 1.25, 1.5 etc.) This approach allows one to minimize the number of masked pixels, as we are only working with the brightest stars artifacts.
+For our example sequence, using "-mask 100" (some limb brightening around stars is still visible):
+
+<img width="2256" height="1438" alt="image" src="https://github.com/user-attachments/assets/f3f738a0-309e-4c94-8baa-3a0319300dce" />
+
+Using "-mask 50" does a better job, but there still may be some residual limb brightening which might mess up the following motion detection step:
+
+<img width="2256" height="1438" alt="image" src="https://github.com/user-attachments/assets/9c988195-3722-4284-ae58-7651d4519e0d" />
+
+If a complete removal of the star leftovers requires you lowering the "-mask" argument to a very low value (say, less than 20), consider adding another argument instead, "-grow_mask". When you do that, the existing star masks are expanded, which may be enough to cover all stellar artifacts. Try "-grow_mask 1" first, then adjust the number to try to mask out all bright pixels artifacts. (E.g., try 0.5, 1, 1.25, 1.5 etc.) This approach allows one to minimize the number of masked pixels, as we are only working with the brightest star artifacts.
+
+Here is our image sequence with "-mask 50 -grow_mask 0.25". The artifacts are pretty much gone at this point - all we see is the (blurred) Gaussian noise, plus some masked areas (1.8% of all image pixels are masked - well within the <3% range).
+
+<img width="2256" height="1436" alt="image" src="https://github.com/user-attachments/assets/3d8cf0c7-b010-415f-b318-34c615df4a69" />
+
 
 === stage 3: erasing all bright pixels ===
 
