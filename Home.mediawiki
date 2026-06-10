@@ -1,6 +1,4 @@
-= ADIS: Asteroid Discovery in Imaging Sequences =
-
-== Introduction ==
+= Introduction =
 
 This package is aimed at amateur astrophotographers. Its purpose is discovery (serendipitous or
 targeted) of faint moving star-like objects in imaging sequences taken with a telescope and an astro
@@ -22,7 +20,7 @@ make this practical. I am using CUDA, so only NVIDIA GPUs are supported.
 
 To illustrate the software, I will be using one specific image sequence of my own: 142 images derived with SV705C camera (with my RC8 telescope), 30 seconds exposure, taken on July 14, 2025, centered at the just-discovered interstellar comet 3I/Atlas. At that time the comet was too faint to be seen in individual images (the magnitude was ~17.5m). The images are 8 million pixels each, with FWHM=7.7 pixels.
 
-== Preparing the data ==
+= Preparing the data =
 
 The image series (only RGB FITS files are currently supported) needs to be calibrated, registered (on stars), and optionally cropped (to get rid of edge artifacts if present). You can also do hot pixels removal if they are a problem (it is for my old Canon 6D DSLR, but not for my SV705C). Only the first image in the sequence needs to be plate solved and saved. No color calibrarion or background removal is needed. Finally, you should stack you sequence, to produce the "master.fit" file. I use Siril package for all these steps. When stacking, I use "Average stacking with rejection" and "No normalization". In the Stacking result section, I use "Output normalization" and "Force 32b output". Do not enable "RGB equilization" - this will mess up the following steps!
 
@@ -31,7 +29,7 @@ This is how the master.fit file looks like for my image sequence. It's in the mi
 <img width="2554" height="1404" alt="image" src="https://github.com/user-attachments/assets/0ac1dad0-75d1-4a47-a706-b5fa2be8d998" />
 
 
-== reconv: preprocessing the images ==
+= reconv: preprocessing the images =
 
 This step is to subtract (ideally) or mask out (if the subtraction step leaves some artifacts) all static objects in the image sequence: stars, galaxies, static background etc. We are using the code reconv for this. It is CPU-only (doesn't need a GPU), and can take from a few seconds to ~30 seconds per image in the sequence.
 
@@ -43,7 +41,7 @@ Be aware that the output images are black and white, and have some Gaussian blur
 
 For a new telescope + camera combination, you proceed in stages, until you figure out the optimal reconv parameters.
 
-=== stage 1: subtracting static objects ===
+== stage 1: subtracting static objects ==
 
 First, try the most basic operation: getting rid of static objects by subtracting a scaled and "reconvolved" version of the master.fit image from each input image. Both images are first blurred, using FWHM (an input parameter) as the blur parameter.
 
@@ -83,7 +81,7 @@ Executing the command "reconv" without any arguments will print the full list of
 
 If your images have great quality (low turbulence, perfect guiding, identical star aberrations across the frame), this may be the only stage you will need. In most cases though you will need to proceed to the following stage(s).
 
-=== stage 2: masking out artifacts around bright stars ===
+== stage 2: masking out artifacts around bright stars ==
 
 If the stage 1 didn't produce an acceptable outcome (there are still some bright pixels around brighter stars), you need to mask out those artifacts.
 
@@ -107,18 +105,18 @@ Here is the full-frame image - it looks very clean. Out of ~5000 stars present i
 
 <img width="2628" height="1450" alt="image" src="https://github.com/user-attachments/assets/a40bdeaa-ba8c-4521-8e46-2b391798ef62" />
 
-=== stage 3: erasing all bright pixels ===
+== stage 3: erasing all bright pixels ==
 
 Finally, if everything esle fails, you can use the "-hot_pixels" switch for reconv. As the name suggests, it can be used to deal with hot pixels (though it is always best to try to remove those during Siril images calibration.) But what it does is to erase (mask out_ all the pixels a certain number of std (measured in the individual images) above the noise floor, so it can be used for any leftoever artifacts - hot pixels, cosmic rays, bright satellites etc. It is not ideal, as some faint (but visible in individual images) moving objects may also end up being erased. Use something like "-hot_pixels 4" to effectively erase anything which is not noise. It is not recommended to use the values below 4, as you will start erasing noise pixels.
 
 
-== asteroid_search: discovering moving objects ==
+= asteroid_search: discovering moving objects =
 
 This is the most compute intensive (and time consuming) part. It requires a GPU (only NVIDIA GPUs are supported). The whole image sequence needs to be uploaded to the GPU memory, so you need to pay attention to how much GPU memory you are using.
 
 It is usually impractical (too slow, uses too much GPU memory) to search for moving objects directly using high quality search parameters. Instead, you should do it in two stages.
 
-=== stage 1: preliminary (draft) search ===
+== stage 1: preliminary (draft) search ==
 
 Here we use lower image resolution (by using the -rebin argument) and lower motion vector resolution (-Step switch with a fairly large argument, 1-2, versus the high-resolution values under 0.5) to make the search faster, and to fit the images into the GPU memory. (Only -rebin option can reduce the GPU memory consumption.) The parameters you use should be still good enough to discover faint moving objects, may be just with a slightly less signal to noise ratio compared to a full resolution search.
 
@@ -161,7 +159,7 @@ At this point, hopefully you have already found one or more clouds which either 
 Now we need to measure the object's parameters more accurately, using the fine tuning option of asteroid_search.
 
 
-=== stage 2: fine-tuning  runs ===
+== stage 2: fine-tuning  runs ==
 
 Durung the finetuning stage, we take one tentative object detection (near the top of stats.dat generated during the draft search), and instruct the code to search in the neighbourhood of the detected cloud (in 4D space) using much higher resolution settings - no rebinning, and smaller values of -Step (I typically use -Step 0.25 at this stage).
 
@@ -187,7 +185,7 @@ At the end of each fine-tune run you typically only want the top cloud informati
 
 Sometimes stats.dat doesn't have a single large cloud at the top, but instead has 2 or more comparable size clouds. That means that your parameters were too restrictive, not enough to capture the cloud in its entirety as a single object. Instead, you detected a few disconnected segments of the cloud. To address this issue, repeat the finutune search using more generous search windows - larger values of RMIN and RMAX, and/or larger value of -N_noise (which lowers down p_min brightness threshold, allowing more pixels to be used for the clustering analysis).
 
-== Data analysis ==
+= Data analysis =
 
 This is mostly on my to-do list. I will write a script to analyse the high significance clouds (using all pixels from list_finetune.dat), to fit a 4D Gaussian to the top of the cloud. This will produce the estimate for the most likely cluster parameters (x,y,Jx,Jy), and also the confidence intervals for each of the parameter. This is critical when trying to deduce the asteroid's orbital elements.
 
