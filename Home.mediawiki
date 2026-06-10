@@ -227,6 +227,13 @@ This is how Cloud 0 looks like in ASTAP:
 
 <img width="1406" height="1364" alt="image" src="https://github.com/user-attachments/assets/fd53a741-24fd-4ae2-93b6-0ecd605b7dd9" />
 
+And here is Cloud 1 (asteroid 67375), fine-tuned:
+
+ 0 1.298246e+01 1823 2603    61.60    92.40 2.431836e-04   99962 3.103748e+01    91.20    74.86
+ 1 5.918282e+00 1854 2693    80.85   205.97 2.431836e-04     718 1.900434e-01    16.33    14.97
+ 2 5.907478e+00 1594 2298   115.50   175.18 2.431836e-04    1476 3.888894e-01    16.33    14.97
+
+<img width="1256" height="1234" alt="image" src="https://github.com/user-attachments/assets/d94cb9c9-9c96-44a0-94fb-72467fa4b91e" />
 
 
 = Data analysis =
@@ -234,10 +241,6 @@ This is how Cloud 0 looks like in ASTAP:
 This is mostly on my to-do list. I will write a script to analyse the high significance clouds (using all pixels from list_finetune.dat), to fit a 4D Gaussian to the top of the cloud. This will produce the estimate for the most likely cluster parameters (x,y,Jx,Jy), and also the confidence intervals for each of the parameter. This is critical when trying to deduce the asteroid's orbital elements.
 
 For now I am providing a very simple script stats.m for Octave package. It is used to visualize the list.dat and stats.dat files. In many cases it can give you a good idea if the clouds you are detecting have a high signal-to-noise ratio (so are significant detections), or if they are likely be a noise.
-
-Here is an example: in this plot, there are two real asteroid detections (high peaks), with the rest being the noise. (The higher peak is 3I/Atlas interstellar comet, imaged in July 2025). The horizontal axis is the length of the motion vector, the vertical axis is the pixel brightness.
-
-<img width="1787" height="1416" alt="Screenshot 2026-05-20 152705" src="https://github.com/user-attachments/assets/1796baa0-14d2-4e2a-bef4-e5f1c8317629" />
 
 Another useful tool: annotate.c program (compile it with gcc or any other C compilers). The syntax:
  
