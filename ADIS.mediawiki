@@ -2,8 +2,6 @@
 
 == Introduction ==
 
- asteroid_search -crop -finetune x y Jx Jy -RMIN 20 -RMAX 20 -Step 0.25 -N_noise 1000
-
 This package is aimed at amateur astrophotographers. Its purpose is discovery (serendipitous or
 targeted) of faint moving star-like objects in imaging sequences taken with a telescope and an astro
 camera. These could be asteroids, faint comets, potentially interstellar visitors. In most cases, the objects are too faint to show up in individual images.
