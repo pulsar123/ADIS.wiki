@@ -26,7 +26,7 @@ To illustrate the software, I will be using one specific image sequence of my ow
 
 The image series (only RGB FITS files are currently supported) needs to be calibrated, registered (on stars), and optionally cropped (to get rid of edge artifacts if present). You can also do hot pixels removal if they are a problem (it is for my old Canon 6D DSLR, but not for my SV705C). Only the first image in the sequence needs to be plate solved and saved. No color calibrarion or background removal is needed. Finally, you should stack you sequence, to produce the "master.fit" file. I use Siril package for all these steps. When stacking, I use "Average stacking with rejection" and "No normalization". In the Stacking result section, I use "Output normalization" and "Force 32b output". Do not enable "RGB equilization" - this will mess up the following steps!
 
-This is how the master.fit file looks like for my image sequence (it's in the middle of Milky Way, so super busy):
+This is how the master.fit file looks like for my image sequence. It's in the middle of Milky Way, there are at least 5000 stars visible here. The 3I comet is somewhere near the center, but it is too faint (17.4m) and moves too fast (~200 pixels over the image sequence) to be detectable here.
 
 <img width="2554" height="1404" alt="image" src="https://github.com/user-attachments/assets/0ac1dad0-75d1-4a47-a706-b5fa2be8d998" />
 
