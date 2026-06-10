@@ -105,7 +105,7 @@ Here is the full-frame image - it looks very clean. Out of ~5000 stars present i
 
 <img width="2628" height="1450" alt="image" src="https://github.com/user-attachments/assets/a40bdeaa-ba8c-4521-8e46-2b391798ef62" />
 
-== stage 3: erasing all bright pixels ==
+== stage 3 (optional): erasing all bright pixels ==
 
 Finally, if everything else fails, you can use the "-hot_pixels" switch for reconv. As the name suggests, it can be used to deal with hot pixels (though it is always best to try to remove those during Siril images calibration.) But what it does is to erase (mask out) all the pixels a certain number of std (measured for the individual image noise) above the noise floor, so it can be used for any leftoever artifacts - hot pixels, cosmic rays, bright satellites etc. It is not ideal, as some faint (but visible in individual images) moving objects may also end up being erased. Use something like "-hot_pixels 4" to effectively erase anything which is not noise. It is not recommended to use the values below 4, as you will start erasing noise pixels (so you will end up erasing too much valuable data).
 
@@ -188,11 +188,11 @@ Now we need to measure the detected objects' parameters more accurately, using t
 
 Durung the finetuning stage, we take one tentative object detection (near the top of stats.dat generated during the draft search), and instruct the code to search in the neighbourhood of the detected cloud (in 4D space) using much higher resolution settings - no rebinning, and smaller values of -Step (I typically use -Step 0.25 at this stage).
 
-When doing the finetuning search (enabled with the -finetune option), you pretty much always want also to use another option, -crop. The -crop option results in dramatically smaller GPU memory consumption, and much faster computation. The only catch: in the cloud*fit files, only a small area around the cloud is computed/shown, the rest is masked out. As long as the crop size is large enough, this should not be a problem.
+During the finetuning search (enabled with the -finetune option), you pretty much always want also to use another option, -crop. The -crop option results in dramatically smaller GPU memory consumption, and much faster computation. The only catch: in the cloud*fit files, only a small area along the path of the object is computed/shown, the rest is masked out. As long as the crop size is large enough, this should not be a problem.
 
-The -finetune option takes 4 numerical arguments (4 adjacent columns in stats.dat file, columns #3,4,5,6) - x,y coordinates of the brightest pixel in the cloud, and Jx,Jy motion vector coordinates corresponding to the most significant detection. You simply paste an copy these 4 values from the draft search stats.dat file for the cloud you are interetsed in.
+The -finetune option takes 4 numerical arguments (4 adjacent columns in stats.dat file, columns #3,4,5,6) - x,y coordinates of the brightest pixel in the cloud, and Jx,Jy motion vector coordinates corresponding to the most significant detection. You simply paste and copy these 4 values from the draft search stats.dat file for the cloud you are interested in.
 
-The size of the cropped area is defined by the size of the square search area, both in image space, and in the motion vectors space. The parameters -RMIN and -RMAX have a new meaning in the -finetune mode. The first one describes the size of the square search window in the image space, while -RMAX describes the size of the square search window in the motion vectors space (both are using the units of FWHM). E.g. "-RMIN 20 -RMAX 20" means that the search window (centered on the moving object) is +-10 FWHM units relative to the object's center, while the motion vectors will be +-10 FWHM units relative to the best draft vector detection.
+The parameters -RMIN and -RMAX have a new meaning in the -finetune mode. The first one describes the size of the square search window in the image space, while -RMAX describes the size of the square search window in the motion vectors space (both are using the units of FWHM). E.g. "-RMIN 20 -RMAX 20" means that the search window (centered on the moving object) is +-10 FWHM units relative to the object's center, while the motion vectors will be +-10 FWHM units relative to the best draft vector detection.
 
 This is how you typically run the code in finetune mode:
  
@@ -200,7 +200,7 @@ This is how you typically run the code in finetune mode:
   
 You may have noticed the larger value of -N_noise compared to the default value of 10. This is because doing the crop search results in most of the pixels in the stacked images containing a signal, with almost no pixels containing pure noise. This affects the histogram method of estimating p_min. 
 
-An alternative to -N_noise is to use the p_min value explicitely, using "-p_min value" option. You can use the p_min value computed during the draft search - the column #7 in stats.dat . For example:
+An alternative to using -N_noise with a larger numerical parameter is to use the p_min value explicitly, with "-p_min value" option. You can use the p_min value computed during the draft search - the column #7 in stats.dat . For example:
  
  asteroid_search -crop -finetune x y Jx Jy -RMIN 20 -RMAX 20 -Step 0.25 -p_min 9.150479e-05
     
@@ -208,7 +208,26 @@ In the finetune mode, the output files have different names: list_fine.dat, stat
 
 At the end of each fine-tune run you typically only want the top cloud information - the top line in stats_fine.dat, and the FITS file cloud_fine_000.fit . This is the high-resolution detection of the cloud requested.
 
-Sometimes stats.dat doesn't have a single large cloud at the top, but instead has 2 or more comparable size clouds. That means that your parameters were too restrictive, not enough to capture the cloud in its entirety as a single object. Instead, you detected a few disconnected segments of the cloud. To address this issue, repeat the finutune search using more generous search windows - larger values of RMIN and RMAX, and/or larger value of -N_noise (which lowers down p_min brightness threshold, allowing more pixels to be used for the clustering analysis).
+Sometimes stats.dat doesn't have a single large cloud at the top, but instead has 2 or more comparable size clouds. That means that your parameters were too restrictive, not enough to capture the cloud in its entirety as a single object. Instead, you detected a few disconnected segments of the cloud. To address this issue, repeat the finutune search using more generous search parameters - larger values of RMIN and RMAX, and/or larger value of -N_noise (which lowers down p_min brightness threshold, allowing more pixels to be used for the clustering analysis).
+
+For our example image sequence, I ran the following command for the top detection (Cloud 0; 3I/Atlas comet):
+ 
+ asteroid_search -crop -finetune  877 1531   -23.10   438.90 -RMIN 25 -RMAX 25 -Step 0.25 -p_min 2.431836e-04
+ 
+The run was fairly short (~5 minutes), and produced the following top lines in stats_fine.dat file:
+
+ 0 1.454622e+01  875 1529   -21.17   442.75 2.431836e-04  486580 1.507581e+02   155.17   144.29
+ 1 6.815159e+00  849 1496    51.97   548.62 2.431836e-04   16311 4.535503e+00    46.28    43.56
+ 2 6.179550e+00  818 1558    77.00   390.77 2.431836e-04   11866 3.119489e+00    53.09    49.00
+ ...
+
+As you can see, the top cloud 0 is by far the largest - almost 0.5 million pixels, versus 16,000 pixels in the next one, suggesting this is our object's cloud in its entirety. The fine-tuned parameters x,y,Jx,Jy are slightly different, compared to the draft search results. 
+
+This is how Cloud 0 looks like in ASTAP:
+
+<img width="1406" height="1364" alt="image" src="https://github.com/user-attachments/assets/fd53a741-24fd-4ae2-93b6-0ecd605b7dd9" />
+
+
 
 = Data analysis =
 
