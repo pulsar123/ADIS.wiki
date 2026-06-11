@@ -4,6 +4,8 @@ This package is aimed at amateur astrophotographers. Its purpose is discovery (s
 targeted) of faint moving star-like objects in imaging sequences taken with a telescope and an astro
 camera. These could be asteroids, faint comets, potentially interstellar visitors. In most cases, the objects are too faint to show up in individual images.
 
+The requirements: a Windows or Linux computer with an NVIDIA GPU, reasonably fast, with at least 8GB of RAM. (Though you may still be able to do some work with a 4GB card).
+
 The software is command line only (no GUI). For now, the only input images supported are RGB fits files (from OSC cameras). (Though it'd be a very easy fix to support monochromatic cameras as well.)
 
 At the core of the package is a highly optimized CUDA kernel which performs bilinear interpolation and stacking of the images very fast. For example, a sequence consisting of 134 images 20 megapixels each can be interpolated and stacked in 10 milliseconds (on H100 GPU). This makes it practical exploring all possible moving objects paths in an image sequence.
