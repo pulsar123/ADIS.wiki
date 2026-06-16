@@ -6,7 +6,7 @@ camera. These could be asteroids, faint comets, potentially interstellar visitor
 
 The requirements: a Windows or Linux computer with an NVIDIA GPU, reasonably fast, with at least 8GB of RAM. (Though you may still be able to do some work with a 4GB card).
 
-The software is command line only (no GUI). For now, the only input images supported are RGB fits files (from OSC cameras). (Though it'd be a very easy fix to support monochromatic cameras as well.)
+The software is command line only (no GUI). Only FITS files are supported (RGB or monochrome).
 
 At the core of the package is a highly optimized CUDA kernel which performs bilinear interpolation and stacking of the images very fast. For example, a sequence consisting of 134 images 20 megapixels each can be interpolated and stacked in 10 milliseconds (on H100 GPU). This makes it practical exploring all possible moving objects paths in an image sequence.
 
@@ -26,7 +26,7 @@ To illustrate the software, I will be using one specific image sequence of my ow
 
 = Preparing the data =
 
-The image series (only RGB FITS files are currently supported) needs to be calibrated, registered (on stars), and optionally cropped (to get rid of edge artifacts if present). You can also do hot pixels removal if they are a problem (it is for my old Canon 6D DSLR, but not for my SV705C). Only the first image in the sequence needs to be plate solved and saved. No color calibration or background removal is needed. Finally, you should stack you sequence, to produce the "master.fit" file. I use Siril package for all these steps. When stacking, I use "Average stacking with rejection" and "No normalization". In the Stacking result section, I use "Output normalization" and "Force 32b output". Do not enable "RGB equalization" - this will mess up the following steps!
+The image series (only FITS files are supported) needs to be calibrated, registered (on stars), and optionally cropped (to get rid of edge artifacts if present). You can also do hot pixels removal if they are a problem (it is for my old Canon 6D DSLR, but not for my SV705C). Only the first image in the sequence needs to be plate solved and saved. No color calibration or background removal is needed. Finally, you should stack you sequence, to produce the "master.fit" file. I use Siril package for all these steps. When stacking, I use "Average stacking with rejection" and "No normalization". In the Stacking result section, I use "Output normalization" and "Force 32b output". Do not enable "RGB equalization" - this will mess up the following steps!
 
 This is how the master.fit file looks like for my image sequence. It's in the middle of Milky Way, there are at least 5000 stars visible here. The 3I comet is somewhere near the center, but it is too faint (17.4m) and moves too fast (~200 pixels over the image sequence) to be detectable here.
 
