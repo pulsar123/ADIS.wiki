@@ -1,3 +1,6 @@
+
+<img width="1636" height="1118" alt="Screenshot 2026-06-17 133545" src="https://github.com/user-attachments/assets/163b66b2-6e4f-464f-ac4f-9842bae23582" />
+
 = Introduction =
 
 This package is aimed at amateur astrophotographers. Its purpose is discovery (serendipitous or
