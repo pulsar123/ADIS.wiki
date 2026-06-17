@@ -168,8 +168,23 @@ Using our sequence example, running asteroid_search with the following arguments
 
 The two top lines in stats.dat describe the parameters of these two clouds:
 
+ 1      2         3    4       5        6        7            8       9           10       11
  0 5.453109e+01  877 1531   -23.10   438.90 2.431836e-04    1261 3.909943e-01   187.84    81.67
  1 4.600127e+01 1825 2602    57.75    92.40 2.431836e-04     223 7.009500e-02   114.34    40.84
+
+Here is the explanation of the columns:
+
+* 1: Cloud ID (brightest clouds are listed first)
+* 2: The brightness of the brightest pixel in the cloud, in std units for the noise in the master image.
+* 3: The ''x'' pixel coordinate of the brightest pixel in the first image of the sequence (corresponds to ''y'' coordinate in ASTAP)
+* 4: The ''y'' pixel coordinate of the brightest pixel in the first image of the sequence (corresponds to ''x'' coordinate in ASTAP)
+* 5: The ''x'' component of the motion vector, ''Jx'', in pixels
+* 6: The ''y'' component of the motion vector, ''Jy'', in pixels
+* 7: The p_min value used for finding the bright pixels, above the bias value (in absolute brightness units, range 0..1)
+* 8: Number of pixels in the cloud
+* 9: The "mass" of the cloud: sum of the brightness for all the cloud pixels.
+* 10: The radial extent of the cloud in the (x,y) domain, in pixels
+* 11: The radial extent of the cloud in the (Jx,Jy) domain, in pixels
 
 In particular, the x,y pixel coordinates (in the first image of the sequence) are 877,1531 and 1825,2602. (A warning: ASTAP swaps x coordinate with y.) The best motion vectors are -23.10,438.90 and 57.75,92.40 pixels. The cloud size (number of bright pixels) is 1261 and 223. 
 
