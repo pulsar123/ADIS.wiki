@@ -94,7 +94,7 @@ If your images have great quality (low turbulence, perfect guiding, identical st
 
 If the stage 1 didn't produce an acceptable outcome (there are still some bright pixels around brighter stars), you need to mask out those artifacts.
 
-Start by adding "-mask" argument to the reconv command. The numerical argument is the number of std units above the noise floor in the master image where any pixels brighter than that will be erased (masked out). Important point: masks are computed based on the master image, but applied to individual images. The std value is measured in the master image. The good starting point is "-mask 100", you can lower down the number if the bright artifacts around brighter stars are still present.
+Start by adding "-mask" argument to the reconv command. The numerical argument is the number of std units above the noise floor in the master image where any pixels brighter than that will be erased (masked out). Important point: masks are computed based on the master image, but applied to individual images. The std value is measured from the master image. The good starting point is "-mask 100", you can lower down the number if the bright artifacts around brighter stars are still present.
 
 For our example sequence, using "-mask 100" (some limb brightening around stars is still visible):
 
@@ -106,7 +106,7 @@ Using "-mask 50" does a better job, but there still may be some residual limb br
 
 If a complete removal of the star leftovers requires you lowering the "-mask" argument to a very low value (say, less than 20), consider adding another argument instead, "-grow_mask". When you do that, the existing star masks are expanded, which may be enough to cover all stellar artifacts. Try "-grow_mask 1" first, then adjust the number to try to mask out all bright pixels artifacts. (E.g., try 0.5, 1, 1.25, 1.5 etc.) This approach allows one to minimize the number of masked pixels, as we are only working with the brightest star artifacts.
 
-Here is our image sequence with "-mask 50 -grow_mask 0.25". The artifacts are pretty much gone at this point - all we see is the (blurred) Gaussian noise, plus some masked areas (1.8% of all image pixels are masked - well within the <3% range).
+Here is our image sequence with "-mask 50 -grow_mask 0.25". The artifacts are pretty much gone at this point - all we see is the (blurred) Gaussian noise, plus some masked areas (1.8% of all image pixels are masked - well within the 3% range).
 
 <img width="2256" height="1436" alt="image" src="https://github.com/user-attachments/assets/3d8cf0c7-b010-415f-b318-34c615df4a69" />
 
@@ -116,7 +116,7 @@ Here is the full-frame image - it looks very clean. Out of ~5000 stars present i
 
 == stage 3 (optional): erasing all bright pixels ==
 
-Finally, if everything else fails, you can use the "-hot_pixels" switch for reconv. As the name suggests, it can be used to deal with hot pixels (though it is always best to try to remove those during Siril images calibration.) But what it does is to erase (mask out) all the pixels a certain number of std (measured for the individual image noise) above the noise floor, so it can be used for any leftover artifacts - hot pixels, cosmic rays, bright satellites etc. It is not ideal, as some faint (but visible in individual images) moving objects may also end up being erased. Use something like "-hot_pixels 4" to effectively erase anything which is not noise. It is not recommended to use the values below 4, as you will start erasing noise pixels (so you will end up erasing too much valuable data).
+Finally, if everything else fails, you can use the "-hot_pixels" switch for reconv. As the name suggests, it can be used to deal with hot pixels (though it is always best to try to remove those during Siril images calibration.) But what it does is erasing (masking out) all the pixels a certain number of std (measured for the individual image noise) above the noise floor, so it can be used for any leftover artifacts - hot pixels, cosmic rays, bright satellites etc. It is not ideal, as some faint (but visible in individual images) moving objects may also end up being erased. Use something like "-hot_pixels 4" to effectively erase anything visible which is not noise. It is not recommended to use the values below 4, as you will start erasing noise pixels (so you will end up erasing too much valuable data).
 
 
 = asteroid_search: discovering moving objects =
