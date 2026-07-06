@@ -123,27 +123,29 @@ Finally, if everything else fails, you can use the "-hot_pixels" switch for reco
 
 This is the most compute intensive (and time consuming) part. It requires a GPU (only NVIDIA GPUs are supported). The whole image sequence needs to be uploaded to the GPU memory, so you need to pay attention to how much GPU memory you are using.
 
-It is usually impractical (too slow, uses too much GPU memory) to search for moving objects directly using high quality search parameters. Instead, you should do it in two stages.
+It is usually impractical (too slow, uses too much GPU memory) to search for moving objects directly using high quality search parameters. Instead, you should do it in two stages: draft, then fine-tune.
 
 == stage 1: preliminary (draft) search ==
 
-Here we use lower image resolution (by using the -rebin argument) and lower motion vector resolution (-Step switch with a fairly large argument, 1-2, versus the high-resolution values under 0.5) to make the search faster, and to fit the images into the GPU memory. The parameters you use should be still good enough to discover faint moving objects, may be just with a slightly less signal to noise ratio compared to a full resolution search.
+Here we use lower image resolution (using the -rebin argument), lower time resolution (using the -time_bin switch), and/or lower motion vector resolution (using a fairly large value for the -Step switch, say 1-2, versus the high-resolution values under 0.5) to make the search faster, and to fit the images into the GPU memory. The parameters you use should be still good enough to discover faint moving objects, may be just with a slightly less signal to noise ratio compared to a full resolution search.
 
-In my experience, it is ok to rebin the images down to each pixel being ~ 2 x FWHM. E.g. if FWHM=4.27 pixels in the original images, I can use "-rebin 2" (4.27/2 ~ 2.1 pixels per FWHM in the rebinned images). For my other camera with smaller pixels (FWHM=7.7 pixels), I use "-rebin 3" (7.7/3 ~ 2.6 pixels per FWHM). Rebinning is done in both dimensions, so "-rebin 3" reduces both the X and Y dimensions by a factor of 3, which accelerates the computations and reduces the GPU memory consumption by a factor of 3x3 = 9.
+In my experience, it is ok to rebin the images down to FWHM spanning ~2 pixels in the rebinned image. E.g. if FWHM=4.27 pixels in the original images, I can use "-rebin 2" (4.27/2 ~ 2.1 pixels per FWHM in the rebinned images). For my SV705C camera (FWHM=7.7 pixels), I use "-rebin 3" (7.7/3 ~ 2.6 pixels per FWHM). Rebinning is done in both dimensions, so "-rebin 3" reduces both the X and Y dimensions by a factor of 3, which accelerates the computations and reduces the GPU memory consumption by a factor of 3x3 = 9.
 
 For the "-Step" option, a draft search value could be 1.5 or so. (For high quality search, the value 0.5 or smaller would be needed.) The computational time scales as the square of the Step argument, so going from "-Step 0.5" to "-Step 1.5" will accelerate the computations by a factor of (1.5/0.5)^2 = 9. There are no GPU memory changes when changing the Step value.
 
-It is important to monitor what happens to asteroid detection when using -rebin and -Step options. As these parameters increase, the detection significance goes down. It is ok to loose ~5-10% of the signal-to-noise ratio when doing the draft search, but not much more.
+Finally, if your image sequence spans more than one night, you should definitely consider using the option "-time_bin". It takes one numerical argument: the largest amount of motion blur (in FWHM units) you can tolerate in each composite (time-binned) image. This value is measured for fastest moving objects, so the amount of time binning you achieve depends directly on the value of -RMAX (see below). If you are using fewer than 5 nights of imaging, you may want to set -fraction to a value in the 0.5...0.6 range (the default value is 0.75), to minimize the masked area in the stacked images. For two nights of imaging, use "-fraction 0.4" or so.
 
-A preliminary search run can look like this:
+It is important to monitor what happens to asteroid detection when using -rebin, -time_bin and -Step options. As these parameters increase, the detection significance goes down. It is ok to loose ~5-10% of the signal-to-noise ratio when doing the draft search, but not much more.
+
+A draft search run can look like this:
  
- asteroid_search -RMAX 0 -rebin 2 -Step 1.5 out_*fit
+ asteroid_search -draft -RMAX 0 -rebin 2 -Step 1.5 out_*fit
  
-The option "-RMAX 0" means to search for the whole practical range of motion vectors, starting from the shortest vector (1 in FWHM units), up to the motions spanning most of the shorter side of the image.
+The option "-RMAX 0" means to search for the whole practical range of motion vectors, up to the motions spanning most of the shorter side of the image.
 
-You can specify the range for the length of the motion vectors (in FWHM units) explicitly, using -RMIN and -RMAX switches. For example, "-RMIN 10  -RMAX 50" will test all motions when objects move between 10 and 50 FWHM units between the first and the last image.
+You can specify the range for the length of the motion vectors (in FWHM units) explicitly, using -RMIN and -RMAX switches. For example, "-RMIN 10  -RMAX 50" will test all motions when objects move between 10 and 50 FWHM units between the first and the last image. When -RMIN switch is omitted, it takes the default value of 1.
 
-Be aware that the time spent on the draft search grows as a square of RMAX. Sometimes using the default "-RMAX 0" will result in an impractically long search, so you may have to use an explicit value of RMAX to speed things up. The good news: the program displays the estimated time to finish the run, at the beginning of the run, so you don't have to spend a day waiting in vain if you used a wrong (too large) RMAX value. It will also print an estimate on the number of motion vectors to be tested.
+Be aware that the time spent on the draft search grows as a square of RMAX. Sometimes using the default "-RMAX 0" will result in an impractically long search, so you may have to use an explicit value of RMAX to speed things up. The good news: the program displays the estimated time for the run at the beginning (after reading the images and computing the brightness histogram), so you don't have to spend a day waiting in vain if you used a wrong (too large) RMAX value. It will also print an estimate on the number of motion vectors to be tested.
 
 When the program finishes, it will create a few files.
 
@@ -163,11 +165,11 @@ If there are lots of artifacts in the image sequence, the default value for -N_n
 
 The opposite problem may occur - after running the full search, you find too few (say, <1000) or even 0 bright pixels. In this case, increase the N_noise parameter to 100 or even 1000.
 
-The "good" number of bright pixels (and lines in list.dat) is from a few thousands to a few hundreds of thousands. More is usually better, as you can get a better sense of the noise statistics, but when the number of bright pixels becomes > 100,000, list.dat can become too large for post-processing.
+The "good" number of bright pixels (and lines in list.dat) is from a few thousands to a few hundreds of thousands. More is usually better, as you can get a better sense of the noise statistics, but when the number of bright pixels becomes > 100,000, list.dat can become too large for post-processing, also the 4D cluster analysis step can become too long.
 
 At this point, hopefully you have already found one or more clouds which either correspond to existing asteroids/comets, or are candidates for a new asteroid/comet.
 
-Using our sequence example, running asteroid_search with the following arguments: "-RMIN 1 -RMAX 150 -rebin 3 -Step 1.5". The computation took 5 minutes (on RTX 2080 Super), consumed 0.7 GB (out of 8 GB) of the GPU memory, processed 31,000 motion vectors, detected 21,000 bright pixels, clustered into 11,600 clusters. Visualizing the stats.dat and list.dat files (using Octave script stats.m) suggests there are two obvious moving objects (clouds) in the data, with the motion vectors R=106 and 440 pixels, with the rest of the clouds likely being noise:
+Using our sequence example, I ran asteroid_search with the following arguments: "-draft -RMIN 1 -RMAX 150 -rebin 3 -Step 1.5". The computation took 5 minutes (on RTX 2080 Super), consumed 0.7 GB (out of 8 GB) of the GPU memory, processed 31,000 motion vectors, detected 21,000 bright pixels, clustered into 11,600 clusters. Visualizing the stats.dat and list.dat files (using Octave script stats.m) suggests there are two obvious moving objects (clouds) in the data, with the motion vectors R=106 and 440 pixels, with the rest of the clouds likely being noise:
 
 <img width="1570" height="798" alt="image" src="https://github.com/user-attachments/assets/24696832-7d36-4041-a44b-44686afac2db" />
 
