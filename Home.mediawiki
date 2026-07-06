@@ -282,3 +282,8 @@ This is the list of known asteroids and comets for your imaging area. To get thi
 The final argument, r_min, is the maximum distance between the clouds and the known objects, in pixels. It can be 10-40 pixels or so.
 
 The program will print all the matches between the two files: all the clouds from stats.dat which are located very close to known objects. 
+
+I am also working on the code synthetic_data.c . It will read your FITS images sequence, and then replace the images with Gaussian noise plus a moving asteroid (using the FWHM value provided in the code). This can be used to quantify the ability of my code to recover faint moving asteroids in noisy images. I just introduced a new feature in this code - motion blur within each image. This effect can become important for fast moving objects such as near-Earth asteroids. I will be developing a new feature in my main code which will address this challenge. To compile (on Ubuntu or WSL):
+
+  sudo apt install libgsl-dev gsl-bin
+  gcc synthetic_data.c func.c -lgsl -lgslcblas -lfftw3 -lcfitsio -lm -o synthetic_data
