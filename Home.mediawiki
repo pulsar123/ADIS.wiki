@@ -212,33 +212,31 @@ Now we need to measure the detected objects' parameters more accurately, using t
 
 == stage 2: fine-tuning  runs ==
 
-During the finetuning stage, we take one tentative object detection (near the top of stats.dat generated during the draft search), and instruct the code to search in the neighbourhood of the detected cloud (in 4D space) using much higher resolution settings - no rebinning, and smaller values of -Step (I typically use -Step 0.25 at this stage).
+During the finetuning stage, we take one tentative object detection (near the top of stats.dat generated during the draft search), and instruct the code to search in the neighbourhood of the detected cloud (in 4D space) using much higher resolution settings - no rebinning, and smaller values of -Step (I typically use -Step 0.25 at this stage). In the -finetune mode, options -rebin and -time_bin do not work (they are not needed).
 
-During the finetuning search (enabled with the -finetune option), you pretty much always want also to use another option, -crop. The -crop option results in dramatically smaller GPU memory consumption, and much faster computation. The only catch: in the cloud*fit files, only a small area along the path of the object is computed/shown, the rest is masked out. As long as the crop size is large enough, this should not be a problem.
+During the finetuning search (enabled with the -finetune option), you have to use another option, -crop. It takes two numerical arguments: the width of the search box in (x,y) - spatial - domain, and the width of the search box in (Jx,Jy) - motion vectors - domain. Both parameters are using FWHM units. A good starting point is ~30 for both values: "-crop 30 30". You should increase one or both values if the object you are dealing with is relatively bright (so the corresponding 4D cluster spans >30*FWHM units spatially and/or in the motion vector space).
 
-The -finetune option takes 4 numerical arguments (4 adjacent columns in stats.dat file, columns #3,4,5,6) - x,y coordinates of the brightest pixel in the cloud, and Jx,Jy motion vector coordinates corresponding to the most significant detection. You simply paste and copy these 4 values from the draft search stats.dat file for the cloud you are interested in.
-
-The parameters -RMIN and -RMAX have a new meaning in the -finetune mode. The first one describes the size of the square search window in the image space, while -RMAX describes the size of the square search window in the motion vectors space (both are using the units of FWHM). E.g. "-RMIN 20 -RMAX 20" means that the search window (centered on the moving object) is +-10 FWHM units relative to the object's center, while the motion vectors will be +-10 FWHM units relative to the best draft vector detection.
+The -finetune option takes 4 numerical arguments (columns #3,4,5,6 in stats.dat file): x,y coordinates of the brightest pixel in the cloud, and Jx,Jy motion vector coordinates corresponding to the most significant detection. You simply paste and copy these 4 values from the draft search stats.dat file for the cloud you are interested in.
 
 This is how you typically run the code in finetune mode:
  
- asteroid_search -crop -finetune x y Jx Jy -RMIN 20 -RMAX 20 -Step 0.25 -N_noise 1000
+ asteroid_search -finetune x y Jx Jy -crop 30 30 -Step 0.25 -N_noise 1000
   
-You may have noticed the larger value of -N_noise compared to the default value of 10. This is because doing the crop search results in most of the pixels in the stacked images containing a signal, with almost no pixels containing pure noise. This affects the histogram method of estimating p_min. 
+You may have noticed the larger value of -N_noise compared to the default value of 10. This is because doing the crop search results in most of the pixels in the stacked images containing a signal, with almost no pixels containing pure noise. This affects the histogram method of estimating the cutoff pixel brightness p_min. 
 
-An alternative to using -N_noise with a larger numerical parameter is to use the p_min value explicitly, with "-p_min value" option. You can use the p_min value computed during the draft search - the column #7 in stats.dat . For example:
+An alternative to using -N_noise with a larger numerical parameter is to use the p_min value explicitly, with "-p_min value" option. As the starting point, you can use the p_min value computed during the draft search - the column #7 in stats.dat . For example:
  
- asteroid_search -crop -finetune x y Jx Jy -RMIN 20 -RMAX 20 -Step 0.25 -p_min 9.150479e-05
+ asteroid_search -finetune x y Jx Jy -crop 30 30 -Step 0.25 -p_min 9.150479e-05
     
 In the finetune mode, the output files have different names: list_fine.dat, stats_fine.dat, cloud_fine_*.fit.
 
 At the end of each fine-tune run you typically only want the top cloud information - the top line in stats_fine.dat, and the FITS file cloud_fine_000.fit . This is the high-resolution detection of the cloud requested.
 
-Sometimes stats.dat doesn't have a single large cloud at the top, but instead has 2 or more comparable size clouds. That means that your parameters were too restrictive, not enough to capture the cloud in its entirety as a single object. Instead, you detected a few disconnected segments of the cloud. To address this issue, repeat the finetune search using more generous search parameters - larger values of RMIN and RMAX, and/or larger value of -N_noise (which lowers down p_min brightness threshold, allowing more pixels to be used for the clustering analysis).
+Sometimes stats.dat doesn't have a single large cloud at the top, but instead has 2 or more comparable size clouds. That means that your parameters were too restrictive, not enough to capture the cloud in its entirety as a single object. Instead, you detected a few disconnected segments of the cloud. To address this issue, repeat the finetune search using more generous search parameters - larger values for -crop, and/or larger value of -N_noise (which lowers down p_min brightness threshold, allowing more pixels to be used for the clustering analysis).
 
 For our example image sequence, I ran the following command for the top detection (Cloud 0; 3I/Atlas comet):
  
- asteroid_search -crop -finetune  877 1531   -23.10   438.90 -RMIN 25 -RMAX 25 -Step 0.25 -p_min 2.431836e-04
+ asteroid_search -finetune  877 1531   -23.10   438.90 -crop 25 25 -Step 0.25 -p_min 2.431836e-04
  
 The run was fairly short (~5 minutes), and produced the following top lines in stats_fine.dat file:
 
